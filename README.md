@@ -1,6 +1,6 @@
-# Sistema de OS — Laboratório Óptico
+# Sistema de Laboratório
 
-Aplicação web para gestão de ordens de serviço de laboratório óptico. O sistema centraliza clientes, OS, receita óptica, especificações técnicas, produção, produtos, estoque e indicadores operacionais.
+Aplicação web full stack para gestão operacional de laboratórios ópticos. O sistema centraliza clientes, ordens de serviço, receitas ópticas, especificações técnicas, produção, produtos, estoque e indicadores operacionais em uma única plataforma.
 
 ## Situação atual
 
@@ -46,7 +46,7 @@ A aplicação já possui uma primeira versão funcional do fluxo de **Ordens de 
 - Next.js 16, React 19 e TypeScript;
 - Tailwind CSS 4;
 - layout administrativo responsivo;
-- identidade **Sistema de OS — Laboratório Óptico**;
+- identidade **Sistema de Laboratório**;
 - dashboard;
 - clientes;
 - ordens de serviço;
