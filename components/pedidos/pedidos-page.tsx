@@ -37,11 +37,30 @@ import {
   type StatusPedido,
 } from "@/types/pedido";
 
-const statusTone: Record<StatusPedido, string> = {
+const statusTone: Partial<Record<StatusPedido, string>> = {
   RECEBIDO: "bg-sky-50 text-sky-700 ring-sky-200",
   EM_PRODUCAO: "bg-amber-50 text-amber-700 ring-amber-200",
+  AGUARDANDO_APROVACAO: "bg-violet-50 text-violet-700 ring-violet-200",
+  AGUARDANDO_PAGAMENTO: "bg-orange-50 text-orange-700 ring-orange-200",
+  DIGITADO: "bg-cyan-50 text-cyan-700 ring-cyan-200",
+  IMPRESSO: "bg-slate-100 text-slate-700 ring-slate-200",
+  ESTOQUE: "bg-blue-50 text-blue-700 ring-blue-200",
+  SEPARACAO: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  SURFACAGEM_F5: "bg-amber-50 text-amber-700 ring-amber-200",
+  SURFACAGEM_FREEFORM: "bg-amber-50 text-amber-700 ring-amber-200",
+  ANTI_RISCO_SPIN: "bg-purple-50 text-purple-700 ring-purple-200",
+  COLORACAO: "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-200",
+  ANTI_RISCO: "bg-purple-50 text-purple-700 ring-purple-200",
+  TRATAMENTO: "bg-violet-50 text-violet-700 ring-violet-200",
+  CORTE: "bg-orange-50 text-orange-700 ring-orange-200",
+  GRAVACAO: "bg-stone-100 text-stone-700 ring-stone-200",
+  MONTAGEM: "bg-teal-50 text-teal-700 ring-teal-200",
+  CONTROLE_QUALIDADE: "bg-lime-50 text-lime-700 ring-lime-200",
+  DISTRIBUICAO: "bg-sky-50 text-sky-700 ring-sky-200",
+  FINANCEIRO: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   PRONTO: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   ENTREGUE: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  RETRABALHO: "bg-rose-50 text-rose-700 ring-rose-200",
   CANCELADO: "bg-rose-50 text-rose-700 ring-rose-200",
 };
 
@@ -280,7 +299,7 @@ function OpticalRow({ eye, values }: { eye: string; values: Array<number | null 
 
 function osNumber(pedido: Pedido) { return pedido.numeroOs || `OS-${String(pedido.id).padStart(6, "0")}`; }
 function Priority({ prioridade }: { prioridade?: "NORMAL" | "URGENTE" }) { return prioridade === "URGENTE" ? <span className="inline-flex rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">Urgente</span> : <span className="inline-flex rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">Normal</span>; }
-function StatusBadge({ status }: { status: StatusPedido }) { const icons = { RECEBIDO: ClipboardList, EM_PRODUCAO: Clock3, PRONTO: PackageCheck, ENTREGUE: CircleCheckBig, CANCELADO: Ban }; const Icon = icons[status]; return <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusTone[status]}`}><Icon className="size-3.5" />{statusLabels[status]}</span>; }
+function StatusBadge({ status }: { status: StatusPedido }) { const icons: Partial<Record<StatusPedido, typeof ClipboardList>> = { RECEBIDO: ClipboardList, EM_PRODUCAO: Clock3, PRONTO: PackageCheck, ENTREGUE: CircleCheckBig, CANCELADO: Ban }; const Icon = icons[status] ?? ClipboardList; const tone = statusTone[status] ?? "bg-slate-50 text-slate-700 ring-slate-200"; return <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${tone}`}><Icon className="size-3.5" />{statusLabels[status]}</span>; }
 function Action({ icon: Icon, label, onClick, danger = false }: { icon: typeof Eye; label: string; onClick: () => void; danger?: boolean }) { return <button onClick={onClick} className={`grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 ${danger ? "hover:bg-rose-50 hover:text-rose-700" : "hover:bg-teal-50 hover:text-teal-700"}`} aria-label={label} title={label}><Icon className="size-4" /></button>; }
 function Info({ label, value }: { label: string; value: string }) { return <div className="rounded-xl bg-slate-50 p-3.5"><p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</p><p className="mt-2 text-sm font-semibold text-slate-800">{value}</p></div>; }
 function Toast({ message }: { message: string }) { return <div className="fixed right-4 top-24 z-[80] max-w-sm rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-sm font-medium text-emerald-900 shadow-xl">{message}</div>; }
