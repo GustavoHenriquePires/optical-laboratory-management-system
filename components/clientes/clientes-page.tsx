@@ -43,6 +43,7 @@ import {
   formatDate,
   formatPhone,
   isValidCnpj,
+  isValidInscricaoEstadual,
   onlyDigits,
   personInitials,
 } from "@/lib/formatters";
@@ -69,7 +70,7 @@ function validateForm(form: ClienteRequest): FieldErrors {
   else if (razaoSocial.length < 3 || razaoSocial.length > 120) errors.razaoSocial = "A razão social deve ter entre 3 e 120 caracteres.";
   if (!form.cnpj) errors.cnpj = "Informe o CNPJ.";
   else if (!isValidCnpj(form.cnpj)) errors.cnpj = "Informe um CNPJ válido.";
-  if (form.inscricaoEstadual && !/^\\d{2,14}$/.test(onlyDigits(form.inscricaoEstadual))) errors.inscricaoEstadual = "Confira a inscrição estadual.";
+  if (form.inscricaoEstadual && !isValidInscricaoEstadual(form.uf, form.inscricaoEstadual)) errors.inscricaoEstadual = form.uf === "MS" ? "A IE de MS deve ter 9 dígitos e ser válida." : "Confira a inscrição estadual.";
   if (!/^[A-Z]{2}$/.test(form.uf)) errors.uf = "Selecione uma UF válida.";
   if (!telefone) errors.telefone = "Informe o telefone com DDD.";
   else if (telefone.length < 10 || telefone.length > 11) errors.telefone = "O telefone deve conter 10 ou 11 dígitos.";
@@ -694,7 +695,7 @@ export function ClientesPage() {
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-sm font-semibold text-slate-700">
                 Inscrição estadual <span className="font-normal text-slate-400">(opcional)</span>
-                <input type="text" value={form.inscricaoEstadual} onChange={(event) => updateField("inscricaoEstadual", event.target.value)}
+                <input type="text" value={form.inscricaoEstadual} onChange={(event) => updateField("inscricaoEstadual", onlyDigits(event.target.value).slice(0, 14))}
                   className={inputClass(Boolean(fieldErrors.inscricaoEstadual))} placeholder="Somente se possuir" />
                 {fieldErrors.inscricaoEstadual && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.inscricaoEstadual}</span>}
               </label>
