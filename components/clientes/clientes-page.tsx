@@ -782,9 +782,9 @@ export function ClientesPage() {
           ) : viewing ? (
             <div>
               <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-teal-50 text-base font-bold text-teal-700">{personInitials(viewing.nome)}</span>
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-teal-50 text-base font-bold text-teal-700">{personInitials((viewing.nomeFantasia || viewing.razaoSocial))}</span>
                 <div className="min-w-0">
-                  <p className="truncate text-lg font-semibold text-slate-950">{viewing.nome}</p>
+                  <p className="truncate text-lg font-semibold text-slate-950">{viewing.nomeFantasia || viewing.razaoSocial}</p>
                   <p className="mt-1 text-xs text-slate-500">{viewing.razaoSocial} · Cliente #{viewing.id}</p>
                 </div>
               </div>
