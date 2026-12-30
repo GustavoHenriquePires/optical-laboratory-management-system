@@ -50,6 +50,16 @@ class ClienteServiceTest {
         verify(clienteRepository, never()).save(any(Cliente.class));
     }
 
+    @Test void deveRejeitarInscricaoEstadualDeMsComDigitoInvalido() {
+        ClienteRequest request = new ClienteRequest("Empresa Exemplo", "", "11222333000181", "281234560",
+                "MS", "67999999999", "", CondicaoFechamento.MENSAL);
+        when(clienteRepository.existsByCnpj("11222333000181")).thenReturn(false);
+        assertThatThrownBy(() -> clienteService.criar(request))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("A inscrição estadual de MS informada é inválida");
+        verify(clienteRepository, never()).save(any(Cliente.class));
+    }
+
     @Test void deveRetornarErroAoBuscarClienteInexistente() {
         when(clienteRepository.findById(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> clienteService.buscarPorId(99L))
