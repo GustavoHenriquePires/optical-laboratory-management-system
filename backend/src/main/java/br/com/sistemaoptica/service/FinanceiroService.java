@@ -38,7 +38,7 @@ public class FinanceiroService {
   }
   BigDecimal saldo=l.getValor().subtract(l.getValorLiquidado());
   if(r.valor().compareTo(saldo)>0)throw new RegraNegocioException("O valor informado ultrapassa o saldo em aberto");
-  MovimentacaoFinanceira m=new MovimentacaoFinanceira();m.setLancamento(l);m.setValor(r.valor());m.setDataMovimento(r.dataMovimento());m.setForma(r.forma());m.setChaveIdempotencia(r.chaveIdempotencia());movimentos.save(m);
+  MovimentacaoFinanceira m=new MovimentacaoFinanceira();m.setLancamento(l);m.setValor(r.valor());m.setDataMovimento(r.dataMovimento());m.setForma(r.forma());m.setChaveIdempotencia(r.chaveIdempotencia());movimentos.save(m); l.getMovimentacoes().add(m);
   BigDecimal liquidado=l.getValorLiquidado().add(r.valor());l.setValorLiquidado(liquidado);l.setStatus(liquidado.compareTo(l.getValor())==0?StatusLancamento.QUITADO:StatusLancamento.PARCIAL);
   return response(lancamentos.save(l));
  }
