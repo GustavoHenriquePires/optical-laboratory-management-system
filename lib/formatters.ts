@@ -61,3 +61,18 @@ export function isValidCnpj(value: string): boolean {
   const second = calculate(cnpj.slice(0, 12) + first, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
   return first === Number(cnpj[12]) && second === Number(cnpj[13]);
 }
+
+
+export function isValidInscricaoEstadual(uf: string, value: string): boolean {
+  const digits = onlyDigits(value);
+  if (!digits) return true;
+  if (uf === "MS") {
+    if (digits.length !== 9) return false;
+    const weights = [9, 8, 7, 6, 5, 4, 3, 2];
+    const sum = digits.slice(0, 8).split("").reduce((total, digit, index) => total + Number(digit) * weights[index], 0);
+    const remainder = sum % 11;
+    const checkDigit = remainder < 2 ? 0 : 11 - remainder;
+    return checkDigit === Number(digits[8]);
+  }
+  return digits.length >= 2 && digits.length <= 14;
+}
