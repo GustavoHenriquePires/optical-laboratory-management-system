@@ -40,11 +40,11 @@ public class FinanceiroService {
   if(inicio==null||fim==null||fim.isBefore(inicio))throw new RegraNegocioException("Informe um período válido");
   List<LancamentoFinanceiro> receber=lancamentos.findByNaturezaAndVencimentoBetweenOrderByVencimentoAsc(NaturezaLancamento.RECEBER,inicio,fim);
   List<LancamentoFinanceiro> pagar=lancamentos.findByNaturezaAndVencimentoBetweenOrderByVencimentoAsc(NaturezaLancamento.PAGAR,inicio,fim);
-  BigDecimal cr=total(receber,false),rec=total(receber,true),cp=total(pagar,false),pg=total(pagar,true);
+  BigDecimal cr=total(receber,false),cp=total(pagar,false);\n  BigDecimal rec=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.RECEBER,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);\n  BigDecimal pg=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.PAGAR,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);
   return new ResumoFinanceiroResponse(inicio,fim,cr,rec,cp,pg,cr.subtract(cp));
  }
  private BigDecimal total(List<LancamentoFinanceiro> xs,boolean liquidados){return xs.stream().filter(x->x.getStatus()!=StatusLancamento.CANCELADO).map(x->liquidados?x.getValorLiquidado():x.getValor()).reduce(BigDecimal.ZERO,BigDecimal::add);}
- private LancamentoFinanceiro buscar(Long id){return lancamentos.findById(id).orElseThrow(()->new RecursoNaoEncontradoException("Lançamento financeiro não encontrado: "+id));}
+ private LancamentoFinanceiro buscar(Long id){return lancamentos.findWithLockingById(id).orElseThrow(()->new RecursoNaoEncontradoException("Lançamento financeiro não encontrado: "+id));}
  private LancamentoFinanceiroResponse response(LancamentoFinanceiro l){
   List<LancamentoFinanceiroResponse.Movimento> ms=l.getMovimentacoes().stream().map(m->new LancamentoFinanceiroResponse.Movimento(m.getId(),m.getValor(),m.getDataMovimento(),m.getForma())).toList();
   return new LancamentoFinanceiroResponse(l.getId(),l.getNatureza(),l.getDescricao(),l.getCliente()==null?null:l.getCliente().getId(),l.getCliente()==null?null:l.getCliente().getRazaoSocial(),l.getPedido()==null?null:l.getPedido().getId(),l.getValor(),l.getValorLiquidado(),l.getValor().subtract(l.getValorLiquidado()),l.getVencimento(),l.getStatus(),ms);
