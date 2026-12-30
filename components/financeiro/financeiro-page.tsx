@@ -1,15 +1,15 @@
 "use client";
 
 import { FormEvent,useCallback,useEffect,useState } from "react";
-import { ArrowDownLeft,ArrowUpRight,CalendarDays,CheckCircle2,Plus,RefreshCw,Wallet } from "lucide-react";
+import { ArrowDownLeft,ArrowUpRight,CheckCircle2,Plus,RefreshCw,Wallet } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { listarClientes } from "@/services/clientes";
 import { criarLancamento,listarLancamentos,liquidarLancamento,obterResumoFinanceiro } from "@/services/financeiro";
 import type { Cliente } from "@/types/cliente";
 import type { LancamentoFinanceiro,NaturezaLancamento,ResumoFinanceiro } from "@/types/financeiro";
 
-const hoje=()=>new Date().toISOString().slice(0,10);
-const primeiroDia=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);};
+const localDate=(d:Date)=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`;};\nconst hoje=()=>localDate(new Date());
+const primeiroDia=()=>{const d=new Date();return localDate(new Date(d.getFullYear(),d.getMonth(),1));};
 const field="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-teal-500";
 export function FinanceiroPage(){
  const [items,setItems]=useState<LancamentoFinanceiro[]>([]),[clientes,setClientes]=useState<Cliente[]>([]);
