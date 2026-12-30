@@ -101,7 +101,7 @@ export function Dashboard() {
       <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-teal-700">Acesso rápido</p>
         <h3 className="mt-2 text-lg font-semibold text-slate-900">Rotinas principais</h3>
-        <div className="mt-5 space-y-3"><Quick href="/pedidos/nova-os" icon={ClipboardList} label="Registrar nova OS" primary /><Quick href="/pedidos" icon={Clock3} label="Acompanhar produção" /><Quick href="/clientes?novo=1" icon={UserPlus} label="Cadastrar novo cliente" /><Quick href="/produtos" icon={Glasses} label="Gerenciar produtos" /><Quick href="/estoque" icon={Boxes} label="Conferir estoque" /></div>
+        <div className="mt-5 space-y-3"><Quick href="/pedidos/nova-os" icon={ClipboardList} label="Registrar nova OS" primary /><Quick href="/pedidos" icon={Clock3} label="Acompanhar produção" /><Quick href="/clientes?novo=1" icon={UserPlus} label="Cadastrar novo cliente" /><Quick href="/produtos" icon={Glasses} label="Gerenciar produtos" /><Quick href="/estoque" icon={Boxes} label="Conferir estoque" /><Quick href="/comercial" icon={BadgeDollarSign} label="Tabelas comerciais" /><Quick href="/financeiro" icon={Wallet} label="Financeiro" /></div>
         <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Sistema de OS</p><p className="mt-2 text-sm leading-5 text-emerald-900">Receita óptica, produção, clientes e estoque já trabalham de forma integrada.</p></div>
       </article>
     </section>
