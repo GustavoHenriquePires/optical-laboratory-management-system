@@ -24,7 +24,7 @@ Atualizado em 2026-12-30. Esta branch é uma etapa de desenvolvimento e não dev
 - Extrato financeiro detalhado do cliente e exportações PDF/CSV.
 - Autenticação e autorização reais antes de implementar multi-laboratório. Não aceitar tenantId enviado livremente pelo frontend.
 - NF-e/NFS-e: depende de provedor homologado, certificado/credenciais, regime tributário, município e dados fiscais reais.
-- CI de backend confirmada e execução de testes em ambiente controlado.
+- CI de backend e frontend confirmada. O último commit ainda aguarda execução/resultado dos checks; não declarar build validado até a conclusão.
 
 ## Regras de segurança e integridade
 
