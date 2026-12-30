@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent,useCallback,useEffect,useState } from "react";
-import { Check,Plus,RefreshCw,Save,Tag,UsersRound } from "lucide-react";
+import { Plus,RefreshCw,Save,Tag,UsersRound } from "lucide-react";
 import { ApiClientError } from "@/services/api";
 import { listarClientes } from "@/services/clientes";
 import { listarServicosLaboratorio } from "@/services/catalogo";
