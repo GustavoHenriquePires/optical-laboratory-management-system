@@ -21,7 +21,7 @@ describe("serviço de empresas em modo demonstração", () => {
 
   it("lista empresas com paginação", async () => {
     const result = await service.listar({ page: 0, size: 10 });
-    expect(result.totalElements).toBe(1);
+    expect(result.totalElements).toBe(2);
     expect(result.content[0].razaoSocial).toContain("Ótica Central");
   });
 
@@ -33,7 +33,7 @@ describe("serviço de empresas em modo demonstração", () => {
 
   it("cria e consulta uma empresa", async () => {
     const created = await service.criar(empresa);
-    expect(created.id).toBe(2);
+    expect(created.id).toBe(3);
     expect(created.razaoSocial).toBe("Empresa Nova Ltda.");
     expect(created.cnpj).toBe("11222333000181");
     await expect(service.buscar(created.id)).resolves.toMatchObject({ condicaoFechamento: "MENSAL" });
@@ -52,6 +52,6 @@ describe("serviço de empresas em modo demonstração", () => {
     });
     await service.excluir(1);
     await service.resetar();
-    expect((await service.listar({ size: 10 })).totalElements).toBe(1);
+    expect((await service.listar({ size: 10 })).totalElements).toBe(2);
   });
 });
