@@ -56,12 +56,13 @@ public class ClienteService {
     private void validarInscricaoEstadual(String uf, String inscricao) {
         if (inscricao == null) return;
         if ("MS".equals(uf)) {
-            if (inscricao.length() != 9) throw new RegraNegocioException("A inscrição estadual de MS deve conter 9 dígitos");
+            if (inscricao.length() != 9 || !(inscricao.startsWith("28") || inscricao.startsWith("50"))) throw new RegraNegocioException("A IE de MS deve conter 9 dígitos e iniciar com 28 ou 50");
             int[] pesos = {9, 8, 7, 6, 5, 4, 3, 2};
             int soma = 0;
             for (int i = 0; i < 8; i++) soma += Character.getNumericValue(inscricao.charAt(i)) * pesos[i];
             int resto = soma % 11;
-            int digito = resto < 2 ? 0 : 11 - resto;
+            int calculado = resto == 0 ? 0 : 11 - resto;
+            int digito = calculado > 9 ? 0 : calculado;
             if (digito != Character.getNumericValue(inscricao.charAt(8))) {
                 throw new RegraNegocioException("A inscrição estadual de MS informada é inválida");
             }
