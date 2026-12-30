@@ -48,7 +48,7 @@ public class ClienteController {
     @Operation(summary = "Listar ou pesquisar clientes")
     public PaginaResponse<ClienteResponse> listar(
             @RequestParam(required = false) String nome,
-            @PageableDefault(size = 20, sort = "nome") Pageable pageable
+            @PageableDefault(size = 20, sort = "razaoSocial") Pageable pageable
     ) {
         return clienteService.listar(nome, pageable);
     }
