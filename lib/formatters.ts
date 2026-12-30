@@ -2,8 +2,8 @@ export function onlyDigits(value: string): string {
   return value.replace(/\D/g, "");
 }
 
-export function formatCpf(value: string): string {
-  const digits = onlyDigits(value).slice(0, 11);
+export function formatCnpj(value: string): string {
+  const digits = onlyDigits(value).slice(0, 14);
   return digits
     .replace(/^(\d{3})(\d)/, "$1.$2")
     .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
@@ -49,7 +49,7 @@ export function personInitials(name: string): string {
     .toUpperCase();
 }
 
-export function isValidCpf(value: string): boolean {
+export function isValidCnpj(value: string): boolean {
   const cpf = onlyDigits(value);
   if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
 
