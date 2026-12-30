@@ -67,7 +67,7 @@ export function isValidInscricaoEstadual(uf: string, value: string): boolean {
   const digits = onlyDigits(value);
   if (!digits) return true;
   if (uf === "MS") {
-    if (digits.length !== 9) return false;
+    if (digits.length !== 9 || !(digits.startsWith("28") || digits.startsWith("50"))) return false;
     const weights = [9, 8, 7, 6, 5, 4, 3, 2];
     const sum = digits.slice(0, 8).split("").reduce((total, digit, index) => total + Number(digit) * weights[index], 0);
     const remainder = sum % 11;
