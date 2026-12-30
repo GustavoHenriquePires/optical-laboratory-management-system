@@ -45,9 +45,27 @@ public class ClienteService {
     }
     private void aplicarDados(Cliente c, ClienteRequest r, String cnpj) {
         c.setRazaoSocial(normalizar(r.razaoSocial())); c.setNomeFantasia(normalizarOpcional(r.nomeFantasia()));
-        c.setCnpj(cnpj); c.setInscricaoEstadual(normalizarInscricao(r.inscricaoEstadual()));
-        c.setUf(r.uf().strip().toUpperCase(Locale.ROOT)); c.setTelefone(somenteDigitos(r.telefone()));
+        c.setCnpj(cnpj);
+        String uf = r.uf().strip().toUpperCase(Locale.ROOT);
+        String inscricao = normalizarInscricao(r.inscricaoEstadual());
+        validarInscricaoEstadual(uf, inscricao);
+        c.setInscricaoEstadual(inscricao);
+        c.setUf(uf); c.setTelefone(somenteDigitos(r.telefone()));
         c.setEmail(normalizarEmail(r.email())); c.setCondicaoFechamento(r.condicaoFechamento());
+    }
+    private void validarInscricaoEstadual(String uf, String inscricao) {
+        if (inscricao == null) return;
+        if ("MS".equals(uf)) {
+            if (inscricao.length() != 9) throw new RegraNegocioException("A inscrição estadual de MS deve conter 9 dígitos");
+            int[] pesos = {9, 8, 7, 6, 5, 4, 3, 2};
+            int soma = 0;
+            for (int i = 0; i < 8; i++) soma += Character.getNumericValue(inscricao.charAt(i)) * pesos[i];
+            int resto = soma % 11;
+            int digito = resto < 2 ? 0 : 11 - resto;
+            if (digito != Character.getNumericValue(inscricao.charAt(8))) {
+                throw new RegraNegocioException("A inscrição estadual de MS informada é inválida");
+            }
+        }
     }
     private String normalizar(String v) { return v.strip().replaceAll("\\s+", " "); }
     private String normalizarOpcional(String v) { return v == null || v.isBlank() ? null : normalizar(v); }
