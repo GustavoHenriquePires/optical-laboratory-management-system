@@ -10,5 +10,10 @@ public record ServicoPedidoResponse(
         String setor,
         Integer quantidade,
         BigDecimal precoUnitario,
-        BigDecimal subtotal
+        BigDecimal subtotal,
+        BigDecimal precoBase,
+        br.com.sistemaoptica.entity.TipoRegraComercial tipoRegraComercial,
+        BigDecimal valorRegraComercial,
+        Long tabelaComercialId,
+        String tabelaComercialNome
 ) {}

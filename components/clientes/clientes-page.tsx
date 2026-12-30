@@ -39,10 +39,11 @@ import { ApiClientError } from "@/services/api";
 import type { PaginaResponse } from "@/types/api";
 import type { Cliente, ClienteRequest } from "@/types/cliente";
 import {
-  formatCpf,
+  formatCnpj,
   formatDate,
   formatPhone,
-  isValidCpf,
+  isValidCnpj,
+  isValidInscricaoEstadual,
   onlyDigits,
   personInitials,
 } from "@/lib/formatters";
@@ -51,35 +52,30 @@ type FormMode = "create" | "edit" | null;
 type FieldErrors = Partial<Record<keyof ClienteRequest, string>>;
 
 const emptyForm: ClienteRequest = {
-  nome: "",
-  cpf: "",
+  razaoSocial: "",
+  nomeFantasia: "",
+  cnpj: "",
+  inscricaoEstadual: "",
+  uf: "MS",
   telefone: "",
   email: "",
+  condicaoFechamento: "MENSAL",
 };
 
 function validateForm(form: ClienteRequest): FieldErrors {
   const errors: FieldErrors = {};
-  const nome = form.nome.trim();
+  const razaoSocial = form.razaoSocial.trim();
   const telefone = onlyDigits(form.telefone);
-
-  if (!nome) errors.nome = "Informe o nome do cliente.";
-  else if (nome.length < 3) errors.nome = "O nome deve ter ao menos 3 caracteres.";
-  else if (nome.length > 120) errors.nome = "O nome deve ter no máximo 120 caracteres.";
-
-  if (!form.cpf) errors.cpf = "Informe o CPF.";
-  else if (!isValidCpf(form.cpf)) errors.cpf = "Informe um CPF válido.";
-
+  if (!razaoSocial) errors.razaoSocial = "Informe a razão social.";
+  else if (razaoSocial.length < 3 || razaoSocial.length > 120) errors.razaoSocial = "A razão social deve ter entre 3 e 120 caracteres.";
+  if (!form.cnpj) errors.cnpj = "Informe o CNPJ.";
+  else if (!isValidCnpj(form.cnpj)) errors.cnpj = "Informe um CNPJ válido.";
+  if (form.inscricaoEstadual && !isValidInscricaoEstadual(form.uf, form.inscricaoEstadual)) errors.inscricaoEstadual = form.uf === "MS" ? "A IE de MS deve ter 9 dígitos e ser válida." : "Confira a inscrição estadual.";
+  if (!/^[A-Z]{2}$/.test(form.uf)) errors.uf = "Selecione uma UF válida.";
   if (!telefone) errors.telefone = "Informe o telefone com DDD.";
-  else if (telefone.length < 10 || telefone.length > 11) {
-    errors.telefone = "O telefone deve conter 10 ou 11 dígitos.";
-  }
-
-  if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-    errors.email = "Informe um e-mail válido.";
-  } else if (form.email.length > 150) {
-    errors.email = "O e-mail deve ter no máximo 150 caracteres.";
-  }
-
+  else if (telefone.length < 10 || telefone.length > 11) errors.telefone = "O telefone deve conter 10 ou 11 dígitos.";
+  if (form.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email)) errors.email = "Informe um e-mail válido.";
+  else if (form.email.length > 150) errors.email = "O e-mail deve ter no máximo 150 caracteres.";
   return errors;
 }
 
@@ -190,10 +186,14 @@ export function ClientesPage() {
 
   function openEdit(cliente: Cliente) {
     setForm({
-      nome: cliente.nome,
-      cpf: formatCpf(cliente.cpf),
+      razaoSocial: cliente.razaoSocial,
+      nomeFantasia: cliente.nomeFantasia ?? "",
+      cnpj: formatCnpj(cliente.cnpj),
+      inscricaoEstadual: cliente.inscricaoEstadual ?? "",
+      uf: cliente.uf,
       telefone: formatPhone(cliente.telefone),
       email: cliente.email ?? "",
+      condicaoFechamento: cliente.condicaoFechamento,
     });
     setEditingId(cliente.id);
     setFieldErrors({});
@@ -481,7 +481,7 @@ export function ClientesPage() {
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
                     <th className="px-5 py-3.5">Cliente</th>
-                    <th className="px-4 py-3.5">CPF</th>
+                    <th className="px-4 py-3.5">CNPJ</th>
                     <th className="px-4 py-3.5">Telefone</th>
                     <th className="px-4 py-3.5">Cadastro</th>
                     <th className="px-5 py-3.5 text-right">Ações</th>
@@ -493,15 +493,15 @@ export function ClientesPage() {
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-xs font-bold text-teal-700">
-                            {personInitials(cliente.nome)}
+                            {personInitials(cliente.nomeFantasia || cliente.razaoSocial)}
                           </span>
                           <div className="min-w-0">
-                            <p className="max-w-xs truncate text-sm font-semibold text-slate-900">{cliente.nome}</p>
+                            <p className="max-w-xs truncate text-sm font-semibold text-slate-900">{cliente.nomeFantasia || cliente.razaoSocial}</p>
                             <p className="mt-0.5 max-w-xs truncate text-xs text-slate-500">{cliente.email || "E-mail não informado"}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-600">{formatCpf(cliente.cpf)}</td>
+                      <td className="px-4 py-4 text-sm text-slate-600">{formatCnpj(cliente.cnpj)}</td>
                       <td className="px-4 py-4 text-sm text-slate-600">{formatPhone(cliente.telefone)}</td>
                       <td className="px-4 py-4 text-sm text-slate-600">{formatDate(cliente.dataCadastro)}</td>
                       <td className="px-5 py-4">
@@ -510,7 +510,7 @@ export function ClientesPage() {
                             type="button"
                             onClick={() => void openView(cliente.id)}
                             className="grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
-                            aria-label={`Visualizar ${cliente.nome}`}
+                            aria-label={`Visualizar ${cliente.nomeFantasia || cliente.razaoSocial}`}
                             title="Visualizar"
                           >
                             <Eye className="size-4" aria-hidden="true" />
@@ -519,7 +519,7 @@ export function ClientesPage() {
                             type="button"
                             onClick={() => openEdit(cliente)}
                             className="grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
-                            aria-label={`Editar ${cliente.nome}`}
+                            aria-label={`Editar ${cliente.nomeFantasia || cliente.razaoSocial}`}
                             title="Editar"
                           >
                             <Pencil className="size-4" aria-hidden="true" />
@@ -528,7 +528,7 @@ export function ClientesPage() {
                             type="button"
                             onClick={() => setDeleteTarget(cliente)}
                             className="grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-                            aria-label={`Excluir ${cliente.nome}`}
+                            aria-label={`Excluir ${cliente.nomeFantasia || cliente.razaoSocial}`}
                             title="Excluir"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
@@ -646,35 +646,29 @@ export function ClientesPage() {
             )}
 
             <label className="block text-sm font-semibold text-slate-700">
-              Nome completo <span className="text-rose-600">*</span>
+              Razão social <span className="text-rose-600">*</span>
               <input
                 autoFocus
                 type="text"
-                value={form.nome}
-                onChange={(event) => updateField("nome", event.target.value)}
-                className={inputClass(Boolean(fieldErrors.nome))}
-                placeholder="Ex.: Ana Souza"
-                autoComplete="name"
+                value={form.razaoSocial}
+                onChange={(event) => updateField("razaoSocial", event.target.value)}
+                className={inputClass(Boolean(fieldErrors.razaoSocial))}
+                placeholder="Ex.: Empresa Exemplo Ltda."
+                autoComplete="organization"
                 maxLength={120}
-                aria-invalid={Boolean(fieldErrors.nome)}
+                aria-invalid={Boolean(fieldErrors.razaoSocial)}
               />
-              {fieldErrors.nome && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.nome}</span>}
+              {fieldErrors.razaoSocial && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.razaoSocial}</span>}
             </label>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-sm font-semibold text-slate-700">
-                CPF <span className="text-rose-600">*</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={form.cpf}
-                  onChange={(event) => updateField("cpf", formatCpf(event.target.value))}
-                  className={inputClass(Boolean(fieldErrors.cpf))}
-                  placeholder="000.000.000-00"
-                  autoComplete="off"
-                  aria-invalid={Boolean(fieldErrors.cpf)}
-                />
-                {fieldErrors.cpf && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.cpf}</span>}
+                CNPJ <span className="text-rose-600">*</span>
+                <input type="text" inputMode="numeric" value={form.cnpj}
+                  onChange={(event) => updateField("cnpj", formatCnpj(event.target.value))}
+                  className={inputClass(Boolean(fieldErrors.cnpj))} placeholder="00.000.000/0000-00"
+                  autoComplete="off" aria-invalid={Boolean(fieldErrors.cnpj)} />
+                {fieldErrors.cnpj && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.cnpj}</span>}
               </label>
 
               <label className="block text-sm font-semibold text-slate-700">
@@ -693,6 +687,27 @@ export function ClientesPage() {
             </div>
 
             <label className="block text-sm font-semibold text-slate-700">
+              Nome fantasia <span className="font-normal text-slate-400">(opcional)</span>
+              <input type="text" value={form.nomeFantasia} onChange={(event) => updateField("nomeFantasia", event.target.value)}
+                className={inputClass(false)} placeholder="Nome comercial da empresa" maxLength={120} />
+            </label>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-semibold text-slate-700">
+                Inscrição estadual <span className="font-normal text-slate-400">(opcional)</span>
+                <input type="text" value={form.inscricaoEstadual} onChange={(event) => updateField("inscricaoEstadual", onlyDigits(event.target.value).slice(0, 14))}
+                  className={inputClass(Boolean(fieldErrors.inscricaoEstadual))} placeholder="Somente se possuir" />
+                {fieldErrors.inscricaoEstadual && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.inscricaoEstadual}</span>}
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">
+                UF <span className="text-rose-600">*</span>
+                <select value={form.uf} onChange={(event) => updateField("uf", event.target.value)} className={inputClass(Boolean(fieldErrors.uf))}>
+                  {["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map(uf => <option key={uf} value={uf}>{uf}</option>)}
+                </select>
+              </label>
+            </div>
+
+            <label className="block text-sm font-semibold text-slate-700">
               E-mail <span className="font-normal text-slate-400">(opcional)</span>
               <input
                 type="email"
@@ -705,6 +720,16 @@ export function ClientesPage() {
                 aria-invalid={Boolean(fieldErrors.email)}
               />
               {fieldErrors.email && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.email}</span>}
+            </label>
+
+            <label className="block text-sm font-semibold text-slate-700">
+              Condição de fechamento <span className="text-rose-600">*</span>
+              <select value={form.condicaoFechamento} onChange={(event) => updateField("condicaoFechamento", event.target.value as ClienteRequest["condicaoFechamento"])} className={inputClass(false)}>
+                <option value="A_VISTA">À vista</option>
+                <option value="SEMANAL">Semanal</option>
+                <option value="QUINZENAL">Quinzenal</option>
+                <option value="MENSAL">Mensal</option>
+              </select>
             </label>
 
             <p className="text-xs leading-5 text-slate-400">
@@ -758,15 +783,18 @@ export function ClientesPage() {
           ) : viewing ? (
             <div>
               <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-teal-50 text-base font-bold text-teal-700">{personInitials(viewing.nome)}</span>
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-teal-50 text-base font-bold text-teal-700">{personInitials((viewing.nomeFantasia || viewing.razaoSocial))}</span>
                 <div className="min-w-0">
-                  <p className="truncate text-lg font-semibold text-slate-950">{viewing.nome}</p>
-                  <p className="mt-1 text-xs text-slate-500">Cliente #{viewing.id}</p>
+                  <p className="truncate text-lg font-semibold text-slate-950">{viewing.nomeFantasia || viewing.razaoSocial}</p>
+                  <p className="mt-1 text-xs text-slate-500">{viewing.razaoSocial} · Cliente #{viewing.id}</p>
                 </div>
               </div>
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                <Detail icon={FileText} label="CPF" value={formatCpf(viewing.cpf)} />
+                <Detail icon={FileText} label="CNPJ" value={formatCnpj(viewing.cnpj)} />
+                <Detail icon={FileText} label="Inscrição estadual" value={viewing.inscricaoEstadual || "Não informada"} />
+                <Detail icon={FileText} label="UF" value={viewing.uf} />
                 <Detail icon={Phone} label="Telefone" value={formatPhone(viewing.telefone)} />
+                <Detail icon={FileText} label="Fechamento" value={{A_VISTA:"À vista",SEMANAL:"Semanal",QUINZENAL:"Quinzenal",MENSAL:"Mensal"}[viewing.condicaoFechamento]} />
                 <Detail icon={Mail} label="E-mail" value={viewing.email || "Não informado"} />
                 <Detail icon={CalendarDays} label="Data de cadastro" value={formatDate(viewing.dataCadastro)} />
               </dl>

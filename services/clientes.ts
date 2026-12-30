@@ -19,7 +19,7 @@ export function listarClientes(
       nome: params.nome,
       page: params.page ?? 0,
       size: params.size ?? 10,
-      sort: params.sort ?? "nome,asc",
+      sort: params.sort ?? "razaoSocial,asc",
     })}`,
   );
 }

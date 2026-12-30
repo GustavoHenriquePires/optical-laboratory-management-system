@@ -17,7 +17,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     @Query("""
             select distinct p from Pedido p
             where (:status is null or p.status = :status)
-              and (:cliente is null or lower(p.cliente.nome) like lower(concat('%', :cliente, '%')))
+              and (:cliente is null or (lower(p.cliente.razaoSocial) like lower(concat('%', :cliente, '%')) or lower(coalesce(p.cliente.nomeFantasia, '')) like lower(concat('%', :cliente, '%'))))
             """)
     Page<Pedido> buscar(@Param("status") StatusPedido status, @Param("cliente") String cliente, Pageable pageable);
 

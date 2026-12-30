@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Boxes,
+  BadgeDollarSign,
+  Wallet,
   CircleGauge,
   FlaskConical,
   Glasses,
@@ -26,6 +28,8 @@ const navigation = [
   { label: "Ordens de serviço", href: "/pedidos", icon: ClipboardList, available: true },
   { label: "Produtos", href: "/produtos", icon: Glasses, available: true },
   { label: "Estoque", href: "/estoque", icon: Boxes, available: true },
+  { label: "Comercial", href: "/comercial", icon: BadgeDollarSign, available: true },
+  { label: "Financeiro", href: "/financeiro", icon: Wallet, available: true },
 ];
 
 function initials(name: string) {
@@ -36,6 +40,8 @@ function pageTitle(pathname: string) {
   if (pathname.startsWith("/clientes")) return "Clientes";
   if (pathname.startsWith("/produtos")) return "Produtos";
   if (pathname.startsWith("/estoque")) return "Estoque";
+  if (pathname.startsWith("/comercial")) return "Comercial";
+  if (pathname.startsWith("/financeiro")) return "Financeiro";
   if (pathname.startsWith("/pedidos/nova-os")) return "Registrar nova OS";
   if (pathname.startsWith("/pedidos")) return "Ordens de serviço";
   return "Visão geral";
