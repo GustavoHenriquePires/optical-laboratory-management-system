@@ -509,7 +509,7 @@ export function ClientesPage() {
                             type="button"
                             onClick={() => void openView(cliente.id)}
                             className="grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
-                            aria-label={`Visualizar ${cliente.nome}`}
+                            aria-label={`Visualizar ${cliente.nomeFantasia || cliente.razaoSocial}`}
                             title="Visualizar"
                           >
                             <Eye className="size-4" aria-hidden="true" />
@@ -518,7 +518,7 @@ export function ClientesPage() {
                             type="button"
                             onClick={() => openEdit(cliente)}
                             className="grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
-                            aria-label={`Editar ${cliente.nome}`}
+                            aria-label={`Editar ${cliente.nomeFantasia || cliente.razaoSocial}`}
                             title="Editar"
                           >
                             <Pencil className="size-4" aria-hidden="true" />
@@ -527,7 +527,7 @@ export function ClientesPage() {
                             type="button"
                             onClick={() => setDeleteTarget(cliente)}
                             className="grid size-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-                            aria-label={`Excluir ${cliente.nome}`}
+                            aria-label={`Excluir ${cliente.nomeFantasia || cliente.razaoSocial}`}
                             title="Excluir"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
@@ -655,7 +655,7 @@ export function ClientesPage() {
                 placeholder="Ex.: Empresa Exemplo Ltda."
                 autoComplete="organization"
                 maxLength={120}
-                aria-invalid={Boolean(fieldErrors.nome)}
+                aria-invalid={Boolean(fieldErrors.razaoSocial)}
               />
               {fieldErrors.razaoSocial && <span className="mt-1.5 block text-xs font-medium text-rose-600">{fieldErrors.razaoSocial}</span>}
             </label>
