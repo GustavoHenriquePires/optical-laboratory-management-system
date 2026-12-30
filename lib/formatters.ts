@@ -5,9 +5,9 @@ export function onlyDigits(value: string): string {
 export function formatCnpj(value: string): string {
   const digits = onlyDigits(value).slice(0, 14);
   return digits
-    .replace(/^(\\d{2})(\\d)/, "$1.$2")
-    .replace(/^(\\d{2})\\.(\\d{3})(\\d)/, "$1.$2/$3")
-    .replace(/(\\d{4})(\\d)/, "$1-$2");
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2/$3")
+    .replace(/(\d{4})(\d)/, "$1-$2");
 }
 
 export function formatPhone(value: string): string {
@@ -51,7 +51,7 @@ export function personInitials(name: string): string {
 
 export function isValidCnpj(value: string): boolean {
   const cnpj = onlyDigits(value);
-  if (cnpj.length !== 14 || /^(\\d)\\1+$/.test(cnpj)) return false;
+  if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
   const calculate = (base: string, weights: number[]) => {
     const sum = base.split("").reduce((total, digit, index) => total + Number(digit) * weights[index], 0);
     const remainder = sum % 11;
