@@ -10,6 +10,9 @@ import br.com.sistemaoptica.repository.FamiliaLenteRepository;
 import br.com.sistemaoptica.repository.HistoricoStatusPedidoRepository;
 import br.com.sistemaoptica.repository.PedidoRepository;
 import br.com.sistemaoptica.repository.ServicoLaboratorioRepository;
+import br.com.sistemaoptica.entity.RegraTabelaComercial;
+import br.com.sistemaoptica.entity.TipoRegraComercial;
+import java.time.LocalDate;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -113,10 +116,31 @@ public class PedidoService {
                         .orElseThrow(() -> new RecursoNaoEncontradoException("Serviço não encontrado com o ID " + req.servicoId()));
                 if (!Boolean.TRUE.equals(servico.getAtivo())) throw new RegraNegocioException("O serviço " + servico.getDescricao() + " está inativo");
                 int qtd = req.quantidade() == null ? 1 : req.quantidade();
-                BigDecimal unitario = req.precoUnitario() != null ? req.precoUnitario() : (servico.getPreco() == null ? BigDecimal.ZERO : servico.getPreco());
+                BigDecimal precoBase = servico.getPreco() == null ? BigDecimal.ZERO : servico.getPreco();
+                BigDecimal unitario = precoBase;
+                TipoRegraComercial tipoRegra = null;
+                BigDecimal valorRegra = null;
+                Long tabelaId = null;
+                String tabelaNome = null;
+                TabelaComercial tabela = cliente.getTabelaComercial();
+                if (tabela != null) {
+                    LocalDate hoje = LocalDate.now();
+                    if (!Boolean.TRUE.equals(tabela.getAtivo()) || hoje.isBefore(tabela.getVigenciaInicio()) || (tabela.getVigenciaFim() != null && hoje.isAfter(tabela.getVigenciaFim()))) {
+                        throw new RegraNegocioException("A tabela comercial atribuída ao cliente está inativa ou fora da vigência");
+                    }
+                    RegraTabelaComercial regra = tabela.getRegras().stream().filter(r -> r.getServico().getId().equals(servico.getId())).findFirst().orElse(null);
+                    if (regra != null) {
+                        tipoRegra = regra.getTipo(); valorRegra = regra.getValor();
+                        if (tipoRegra == TipoRegraComercial.PRECO_FIXO) unitario = valorRegra;
+                        else unitario = precoBase.multiply(BigDecimal.ONE.subtract(valorRegra.divide(new BigDecimal("100")))).setScale(2, java.math.RoundingMode.HALF_UP);
+                    }
+                    tabelaId = tabela.getId(); tabelaNome = tabela.getNome();
+                }
                 BigDecimal subtotal = unitario.multiply(BigDecimal.valueOf(qtd));
                 ServicoPedido vinculo = new ServicoPedido();
                 vinculo.setServico(servico); vinculo.setQuantidade(qtd); vinculo.setPrecoUnitario(unitario); vinculo.setSubtotal(subtotal);
+                vinculo.setPrecoBase(precoBase); vinculo.setTipoRegraComercial(tipoRegra); vinculo.setValorRegraComercial(valorRegra);
+                vinculo.setTabelaComercialId(tabelaId); vinculo.setTabelaComercialNome(tabelaNome);
                 pedido.adicionarServico(vinculo); total = total.add(subtotal);
             }
         }
@@ -214,7 +238,7 @@ public class PedidoService {
         ClienteResponse clienteResponse = new ClienteResponse(cliente.getId(), cliente.getRazaoSocial(), cliente.getNomeFantasia(), cliente.getCnpj(), cliente.getInscricaoEstadual(), cliente.getUf(), cliente.getTelefone(), cliente.getEmail(), cliente.getCondicaoFechamento(), cliente.getDataCadastro());
         var itens = pedido.getItens().stream().map(item -> new ItemPedidoResponse(item.getId(), item.getProduto().getId(), item.getProduto().getNome(), item.getQuantidade(), item.getPrecoUnitario(), item.getSubtotal())).toList();
         var lentes = pedido.getLentes().stream().map(l -> new LentePedidoResponse(l.getId(), l.getOlho(), l.getFamiliaLente().getId(), l.getFamiliaLente().getCodigo(), l.getFamiliaLente().getDescricao(), l.getPreco(), l.getBlocoFornecido(), l.getObservacao())).toList();
-        var servicos = pedido.getServicos().stream().map(s -> new ServicoPedidoResponse(s.getId(), s.getServico().getId(), s.getServico().getCodigo(), s.getServico().getDescricao(), s.getServico().getSetor(), s.getQuantidade(), s.getPrecoUnitario(), s.getSubtotal())).toList();
+        var servicos = pedido.getServicos().stream().map(s -> new ServicoPedidoResponse(s.getId(), s.getServico().getId(), s.getServico().getCodigo(), s.getServico().getDescricao(), s.getServico().getSetor(), s.getQuantidade(), s.getPrecoUnitario(), s.getSubtotal(), s.getPrecoBase(), s.getTipoRegraComercial(), s.getValorRegraComercial(), s.getTabelaComercialId(), s.getTabelaComercialNome())).toList();
         return new PedidoResponse(
                 pedido.getId(), "OS-" + String.format("%06d", pedido.getId()), clienteResponse, itens, lentes, servicos,
                 pedido.getValorTotal(), pedido.getStatus(), pedido.getPrioridade(), pedido.getDataPedido(), pedido.getDataPrevisao(),
