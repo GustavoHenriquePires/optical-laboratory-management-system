@@ -29,7 +29,13 @@ public class FinanceiroService {
  @Transactional public LancamentoFinanceiroResponse liquidar(Long id,LiquidacaoFinanceiraRequest r){
   LancamentoFinanceiro l=buscar(id);
   if(l.getStatus()==StatusLancamento.CANCELADO||l.getStatus()==StatusLancamento.QUITADO)throw new RegraNegocioException("Este lançamento não aceita novas liquidações");
-  if(r.chaveIdempotencia()!=null&&!r.chaveIdempotencia().isBlank()&&movimentos.findByChaveIdempotencia(r.chaveIdempotencia()).isPresent())return response(buscar(id));
+  if(r.chaveIdempotencia()!=null&&!r.chaveIdempotencia().isBlank()) {
+   var existente=movimentos.findByChaveIdempotencia(r.chaveIdempotencia());
+   if(existente.isPresent()) {
+    if(!existente.get().getLancamento().getId().equals(id)) throw new RegraNegocioException("A chave de idempotência já foi utilizada em outro lançamento");
+    return response(l);
+   }
+  }
   BigDecimal saldo=l.getValor().subtract(l.getValorLiquidado());
   if(r.valor().compareTo(saldo)>0)throw new RegraNegocioException("O valor informado ultrapassa o saldo em aberto");
   MovimentacaoFinanceira m=new MovimentacaoFinanceira();m.setLancamento(l);m.setValor(r.valor());m.setDataMovimento(r.dataMovimento());m.setForma(r.forma());m.setChaveIdempotencia(r.chaveIdempotencia());movimentos.save(m);
@@ -45,7 +51,7 @@ public class FinanceiroService {
   BigDecimal pg=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.PAGAR,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);
   return new ResumoFinanceiroResponse(inicio,fim,cr,rec,cp,pg,cr.subtract(cp));
  }
- private BigDecimal total(List<LancamentoFinanceiro> xs,boolean liquidados){return xs.stream().filter(x->x.getStatus()!=StatusLancamento.CANCELADO).map(x->liquidados?x.getValorLiquidado():x.getValor()).reduce(BigDecimal.ZERO,BigDecimal::add);}
+ private BigDecimal total(List<LancamentoFinanceiro> xs,boolean liquidados){return xs.stream().filter(x->x.getStatus()!=StatusLancamento.CANCELADO).map(x->x.getValor().subtract(x.getValorLiquidado())).reduce(BigDecimal.ZERO,BigDecimal::add);}
  private LancamentoFinanceiro buscar(Long id){return lancamentos.findById(id).orElseThrow(()->new RecursoNaoEncontradoException("Lançamento financeiro não encontrado: "+id));}
  private LancamentoFinanceiroResponse response(LancamentoFinanceiro l){
   List<LancamentoFinanceiroResponse.Movimento> ms=l.getMovimentacoes().stream().map(m->new LancamentoFinanceiroResponse.Movimento(m.getId(),m.getValor(),m.getDataMovimento(),m.getForma())).toList();
