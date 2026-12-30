@@ -26,7 +26,7 @@ class ClienteServiceTest {
 
     @Test void deveCriarEmpresaComDadosNormalizados() {
         ClienteRequest request = new ClienteRequest("  Empresa   Exemplo Ltda. ", "Exemplo",
-                "11.222.333/0001-81", "123456789", "MS", "(67) 99999-9999",
+                "11.222.333/0001-81", "281234566", "MS", "(67) 99999-9999",
                 "  FINANCEIRO@EXEMPLO.COM ", CondicaoFechamento.QUINZENAL);
         when(clienteRepository.existsByCnpj("11222333000181")).thenReturn(false);
         when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
@@ -36,7 +36,7 @@ class ClienteServiceTest {
         ClienteResponse response = clienteService.criar(request);
         assertThat(response.razaoSocial()).isEqualTo("Empresa Exemplo Ltda.");
         assertThat(response.cnpj()).isEqualTo("11222333000181");
-        assertThat(response.inscricaoEstadual()).isEqualTo("123456789");
+        assertThat(response.inscricaoEstadual()).isEqualTo("281234566");
         assertThat(response.condicaoFechamento()).isEqualTo(CondicaoFechamento.QUINZENAL);
         assertThat(response.email()).isEqualTo("financeiro@exemplo.com");
     }
