@@ -35,6 +35,10 @@ public class Cliente {
     @Column(nullable = false, length = 20)
     private CondicaoFechamento condicaoFechamento;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tabela_comercial_id")
+    private TabelaComercial tabelaComercial;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCadastro;
 
@@ -61,6 +65,8 @@ public class Cliente {
     public void setEmail(String email) { this.email = email; }
     public CondicaoFechamento getCondicaoFechamento() { return condicaoFechamento; }
     public void setCondicaoFechamento(CondicaoFechamento condicaoFechamento) { this.condicaoFechamento = condicaoFechamento; }
+    public TabelaComercial getTabelaComercial() { return tabelaComercial; }
+    public void setTabelaComercial(TabelaComercial tabelaComercial) { this.tabelaComercial = tabelaComercial; }
     public LocalDateTime getDataCadastro() { return dataCadastro; }
     public void setDataCadastro(LocalDateTime dataCadastro) { this.dataCadastro = dataCadastro; }
 }
