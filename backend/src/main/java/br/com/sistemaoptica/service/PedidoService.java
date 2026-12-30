@@ -211,7 +211,7 @@ public class PedidoService {
 
     public PedidoResponse toResponse(Pedido pedido) {
         Cliente cliente = pedido.getCliente();
-        ClienteResponse clienteResponse = new ClienteResponse(cliente.getId(), cliente.getNome(), cliente.getCpf(), cliente.getTelefone(), cliente.getEmail(), cliente.getDataCadastro());
+        ClienteResponse clienteResponse = new ClienteResponse(cliente.getId(), cliente.getRazaoSocial(), cliente.getNomeFantasia(), cliente.getCnpj(), cliente.getInscricaoEstadual(), cliente.getUf(), cliente.getTelefone(), cliente.getEmail(), cliente.getCondicaoFechamento(), cliente.getDataCadastro());
         var itens = pedido.getItens().stream().map(item -> new ItemPedidoResponse(item.getId(), item.getProduto().getId(), item.getProduto().getNome(), item.getQuantidade(), item.getPrecoUnitario(), item.getSubtotal())).toList();
         var lentes = pedido.getLentes().stream().map(l -> new LentePedidoResponse(l.getId(), l.getOlho(), l.getFamiliaLente().getId(), l.getFamiliaLente().getCodigo(), l.getFamiliaLente().getDescricao(), l.getPreco(), l.getBlocoFornecido(), l.getObservacao())).toList();
         var servicos = pedido.getServicos().stream().map(s -> new ServicoPedidoResponse(s.getId(), s.getServico().getId(), s.getServico().getCodigo(), s.getServico().getDescricao(), s.getServico().getSetor(), s.getQuantidade(), s.getPrecoUnitario(), s.getSubtotal())).toList();
