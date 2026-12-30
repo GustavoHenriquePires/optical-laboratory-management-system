@@ -8,71 +8,54 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
 class ClienteControllerIntegrationTest {
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Test
-    void deveCadastrarClientePelaApi() throws Exception {
+    @Test void deveCadastrarEmpresaPelaApi() throws Exception {
         String body = """
                 {
-                  "nome": "Ana Souza",
-                  "cpf": "529.982.247-25",
+                  "razaoSocial": "Empresa Exemplo Ltda.",
+                  "nomeFantasia": "Exemplo",
+                  "cnpj": "11.222.333/0001-81",
+                  "inscricaoEstadual": "123456789",
+                  "uf": "MS",
                   "telefone": "(67) 99999-9999",
-                  "email": "ANA@EXAMPLE.COM"
+                  "email": "FINANCEIRO@EXEMPLO.COM",
+                  "condicaoFechamento": "QUINZENAL"
                 }
                 """;
-
-        mockMvc.perform(post("/clientes")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+        mockMvc.perform(post("/clientes").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern("/clientes/\\d+")))
-                .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.nome").value("Ana Souza"))
-                .andExpect(jsonPath("$.cpf").value("52998224725"))
-                .andExpect(jsonPath("$.telefone").value("67999999999"))
-                .andExpect(jsonPath("$.email").value("ana@example.com"));
+                .andExpect(jsonPath("$.razaoSocial").value("Empresa Exemplo Ltda."))
+                .andExpect(jsonPath("$.cnpj").value("11222333000181"))
+                .andExpect(jsonPath("$.condicaoFechamento").value("QUINZENAL"));
     }
 
-    @Test
-    void deveRetornarErrosDeValidacaoPorCampo() throws Exception {
+    @Test void deveRetornarErrosDeValidacaoPorCampo() throws Exception {
         String body = """
-                {
-                  "nome": "A",
-                  "cpf": "123",
-                  "telefone": "999",
-                  "email": "email-invalido"
-                }
+                {"razaoSocial":"A","cnpj":"123","uf":"XX","telefone":"999","email":"email-invalido","condicaoFechamento":"MENSAL"}
                 """;
-
-        mockMvc.perform(post("/clientes")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+        mockMvc.perform(post("/clientes").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Existem campos inválidos na requisição"))
-                .andExpect(jsonPath("$.fieldErrors.nome").exists())
-                .andExpect(jsonPath("$.fieldErrors.cpf").exists())
+                .andExpect(jsonPath("$.fieldErrors.razaoSocial").exists())
+                .andExpect(jsonPath("$.fieldErrors.cnpj").exists())
+                .andExpect(jsonPath("$.fieldErrors.uf").exists())
                 .andExpect(jsonPath("$.fieldErrors.telefone").exists())
                 .andExpect(jsonPath("$.fieldErrors.email").exists());
     }
 
-    @Test
-    void deveDisponibilizarDocumentacaoOpenApi() throws Exception {
-        mockMvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk())
+    @Test void deveDisponibilizarDocumentacaoOpenApi() throws Exception {
+        mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("Sistema Óptica API"))
                 .andExpect(jsonPath("$.paths['/clientes']").exists())
                 .andExpect(jsonPath("$.paths['/produtos']").exists())
