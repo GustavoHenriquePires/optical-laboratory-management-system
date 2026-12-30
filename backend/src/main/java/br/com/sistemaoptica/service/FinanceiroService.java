@@ -44,7 +44,7 @@ public class FinanceiroService {
   return new ResumoFinanceiroResponse(inicio,fim,cr,rec,cp,pg,cr.subtract(cp));
  }
  private BigDecimal total(List<LancamentoFinanceiro> xs,boolean liquidados){return xs.stream().filter(x->x.getStatus()!=StatusLancamento.CANCELADO).map(x->liquidados?x.getValorLiquidado():x.getValor()).reduce(BigDecimal.ZERO,BigDecimal::add);}
- private LancamentoFinanceiro buscar(Long id){return lancamentos.findWithLockingById(id).orElseThrow(()->new RecursoNaoEncontradoException("Lançamento financeiro não encontrado: "+id));}
+ private LancamentoFinanceiro buscar(Long id){return lancamentos.findById(id).orElseThrow(()->new RecursoNaoEncontradoException("Lançamento financeiro não encontrado: "+id));}
  private LancamentoFinanceiroResponse response(LancamentoFinanceiro l){
   List<LancamentoFinanceiroResponse.Movimento> ms=l.getMovimentacoes().stream().map(m->new LancamentoFinanceiroResponse.Movimento(m.getId(),m.getValor(),m.getDataMovimento(),m.getForma())).toList();
   return new LancamentoFinanceiroResponse(l.getId(),l.getNatureza(),l.getDescricao(),l.getCliente()==null?null:l.getCliente().getId(),l.getCliente()==null?null:l.getCliente().getRazaoSocial(),l.getPedido()==null?null:l.getPedido().getId(),l.getValor(),l.getValorLiquidado(),l.getValor().subtract(l.getValorLiquidado()),l.getVencimento(),l.getStatus(),ms);
