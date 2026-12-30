@@ -40,7 +40,9 @@ public class FinanceiroService {
   if(inicio==null||fim==null||fim.isBefore(inicio))throw new RegraNegocioException("Informe um período válido");
   List<LancamentoFinanceiro> receber=lancamentos.findByNaturezaAndVencimentoBetweenOrderByVencimentoAsc(NaturezaLancamento.RECEBER,inicio,fim);
   List<LancamentoFinanceiro> pagar=lancamentos.findByNaturezaAndVencimentoBetweenOrderByVencimentoAsc(NaturezaLancamento.PAGAR,inicio,fim);
-  BigDecimal cr=total(receber,false),cp=total(pagar,false);\n  BigDecimal rec=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.RECEBER,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);\n  BigDecimal pg=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.PAGAR,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);
+  BigDecimal cr=total(receber,false),cp=total(pagar,false);
+  BigDecimal rec=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.RECEBER,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);
+  BigDecimal pg=movimentos.findByLancamento_NaturezaAndDataMovimentoBetween(NaturezaLancamento.PAGAR,inicio,fim).stream().map(MovimentacaoFinanceira::getValor).reduce(BigDecimal.ZERO,BigDecimal::add);
   return new ResumoFinanceiroResponse(inicio,fim,cr,rec,cp,pg,cr.subtract(cp));
  }
  private BigDecimal total(List<LancamentoFinanceiro> xs,boolean liquidados){return xs.stream().filter(x->x.getStatus()!=StatusLancamento.CANCELADO).map(x->liquidados?x.getValorLiquidado():x.getValor()).reduce(BigDecimal.ZERO,BigDecimal::add);}
