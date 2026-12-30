@@ -25,7 +25,7 @@ class ClienteControllerIntegrationTest {
                   "razaoSocial": "Empresa Exemplo Ltda.",
                   "nomeFantasia": "Exemplo",
                   "cnpj": "11.222.333/0001-81",
-                  "inscricaoEstadual": "123456789",
+                  "inscricaoEstadual": "281234566",
                   "uf": "MS",
                   "telefone": "(67) 99999-9999",
                   "email": "FINANCEIRO@EXEMPLO.COM",
