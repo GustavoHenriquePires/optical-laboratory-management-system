@@ -8,6 +8,11 @@ import {
   BadgeDollarSign,
   Wallet,
   CircleGauge,
+  Factory,
+  Wrench,
+  Truck,
+  Headset,
+  Settings2,
   FlaskConical,
   Glasses,
   LogOut,
@@ -30,6 +35,11 @@ const navigation = [
   { label: "Estoque", href: "/estoque", icon: Boxes, available: true },
   { label: "Comercial", href: "/comercial", icon: BadgeDollarSign, available: true },
   { label: "Financeiro", href: "/financeiro", icon: Wallet, available: true },
+  { label: "Surfaçagem", href: "/setores/surfacagem", icon: Factory, available: true },
+  { label: "Montagem", href: "/setores/montagem", icon: Wrench, available: true },
+  { label: "Expedição", href: "/setores/expedicao", icon: Truck, available: true },
+  { label: "Atendimento", href: "/setores/atendimento", icon: Headset, available: true },
+  { label: "Administração", href: "/setores/administracao", icon: Settings2, available: true },
 ];
 
 function initials(name: string) {
@@ -42,6 +52,11 @@ function pageTitle(pathname: string) {
   if (pathname.startsWith("/estoque")) return "Estoque";
   if (pathname.startsWith("/comercial")) return "Comercial";
   if (pathname.startsWith("/financeiro")) return "Financeiro";
+  if (pathname.startsWith("/setores/surfacagem")) return "Surfaçagem";
+  if (pathname.startsWith("/setores/montagem")) return "Montagem";
+  if (pathname.startsWith("/setores/expedicao")) return "Expedição";
+  if (pathname.startsWith("/setores/atendimento")) return "Atendimento";
+  if (pathname.startsWith("/setores/administracao")) return "Administração";
   if (pathname.startsWith("/pedidos/nova-os")) return "Registrar nova OS";
   if (pathname.startsWith("/pedidos")) return "Ordens de serviço";
   return "Visão geral";
@@ -69,8 +84,8 @@ export function AdminShell({ children, userName }: AdminShellProps) {
           <FlaskConical className="size-5" strokeWidth={2.3} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold tracking-tight">Sistema de OS</p>
-          <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-teal-100/60">Laboratório óptico</p>
+          <p className="truncate text-[15px] font-semibold tracking-tight">Easy Lab</p>
+          <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-teal-100/60">Technozone · Laboratório óptico</p>
         </div>
       </div>
 
@@ -136,7 +151,7 @@ export function AdminShell({ children, userName }: AdminShellProps) {
                 <Menu className="size-5" aria-hidden="true" />
               </button>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Sistema de OS</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Easy Lab · Technozone</p>
                 <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900">{pageTitle(pathname)}</h1>
               </div>
             </div>
